@@ -55,3 +55,9 @@ Som teammedlem vill jag se vilka uppgifter som är försenade, så att jag kan a
 ## Utanför scope
 - Påminnelser och notiser
 - Överlämning av uppgifter mellan teammedlemmar
+
+### US-2
+Som teamledare vill jag se hur stor andel av uppgifterna som blev klara i tid, så att jag kan se om teamet blir bättre.
+
+- **AK-2.1:** Givet 10 klara uppgifter där 6 blev klara före sitt förfallodatum, när Sara öppnar statistiken, så visas 60 % klara i tid.
+- **AK-2.2:** Givet att inga uppgifter är klara, när Sara öppnar statistiken, så visas "Inga klara uppgifter än" i stället för en procentsats.
