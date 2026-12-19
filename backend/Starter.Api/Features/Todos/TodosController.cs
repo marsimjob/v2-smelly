@@ -1,6 +1,6 @@
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Starter.Api.Data;
-using Microsoft.AspNetCore.Mvc;
 using Starter.Api.Shared;
 
 namespace Starter.Api.Features.Todos;
