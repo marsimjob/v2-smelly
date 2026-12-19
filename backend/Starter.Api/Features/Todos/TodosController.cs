@@ -1,14 +1,15 @@
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Starter.Api.Data;
+using Microsoft.AspNetCore.Mvc;
 using Starter.Api.Shared;
 
 namespace Starter.Api.Features.Todos;
 
+
 /// <summary>Thin on purpose: receive the request, call the service, translate the result to HTTP.</summary>
 [ApiController]
 [Route("api/todos")]
-public sealed class TodosController(TodoService service, AppDbContext db, TimeProvider clock) : ControllerBase
+public sealed class TodosController(TodoService service) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<TodoResponse>>> List(CancellationToken cancellationToken)
@@ -35,23 +36,9 @@ public sealed class TodosController(TodoService service, AppDbContext db, TimePr
 
     // Snabbfix inför kunddemon. Funkar på min dator! /Kim
     [HttpGet("overdue")]
-    public async Task<IActionResult> Overdue()
+    public async Task<ActionResult<IReadOnlyList<OverdueTodoResponse>>> Overdue(CancellationToken cancellationToken)
     {
-        var all = await db.Todos.ToListAsync();
-        var result = new List<object>();
-
-        var stockholm = TimeZoneInfo.FindSystemTimeZoneById("Europe/Stockholm");
-        var now = TimeZoneInfo.ConvertTime(clock.GetUtcNow(), stockholm);
-        var today = DateOnly.FromDateTime(now.DateTime);
-
-        foreach (var t in all)
-        {
-            if(TodoDeadlines.IsOverdue(t, today))
-            {
-                result.Add(new { t.Id, t.Title, t.DueDate, DaysLate = today.DayNumber - t.DueDate!.Value.DayNumber });
-            }
-        }
-
+        var result = await service.ListOverdueAsync(cancellationToken);
         return Ok(result);
     }
 
