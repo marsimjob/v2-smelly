@@ -44,5 +44,16 @@ public sealed class TodoService(ITodoRepository repository, TimeProvider clock)
         return OperationResult<TodoResponse>.Ok(ToResponse(todo));
     }
 
+    public async Task<IReadOnlyList<OverdueTodoResponse>> ListOverdueAsync(CancellationToken cancellationToken)
+    {
+        var stockholm = TimeZoneInfo.FindSystemTimeZoneById("Europe/Stockholm");
+        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), stockholm).DateTime);
+
+        var todos = await repository.ListOverdueAsync(today, cancellationToken);
+        return todos
+            .Select(t => new OverdueTodoResponse(t.Id, t.Title, t.DueDate!.Value, today.DayNumber - t.DueDate!.Value.DayNumber))
+            .ToList();
+    }
+
     private static TodoResponse ToResponse(Todo todo) => new(todo.Id, todo.Title, todo.IsDone, todo.CreatedAt, todo.DueDate);
 }
