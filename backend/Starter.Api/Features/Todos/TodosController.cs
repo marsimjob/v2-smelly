@@ -8,7 +8,7 @@ namespace Starter.Api.Features.Todos;
 /// <summary>Thin on purpose: receive the request, call the service, translate the result to HTTP.</summary>
 [ApiController]
 [Route("api/todos")]
-public sealed class TodosController(TodoService service, AppDbContext db) : ControllerBase
+public sealed class TodosController(TodoService service, AppDbContext db, TimeProvider clock) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<TodoResponse>>> List(CancellationToken cancellationToken)
@@ -39,7 +39,10 @@ public sealed class TodosController(TodoService service, AppDbContext db) : Cont
     {
         var all = await db.Todos.ToListAsync();
         var result = new List<object>();
-        var today = DateOnly.FromDateTime(DateTime.Now);
+
+        var stockholm = TimeZoneInfo.FindSystemTimeZoneById("Europe/Stockholm");
+        var now = TimeZoneInfo.ConvertTime(clock.GetUtcNow(), stockholm);
+        var today = DateOnly.FromDateTime(now.DateTime);
 
         foreach (var t in all)
         {
